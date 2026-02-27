@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Guide — Hospital Management System v2.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0e1a;
+            --bg2: #111827;
+            --accent1: #6366f1;
+            --accent2: #8b5cf6;
+            --accent3: #06b6d4;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* ─── Hero ─────────────────────────────────────── */
+        .hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #1e3a5f 100%);
+            padding: 70px 24px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 20% 40%, rgba(99, 102, 241, .25), transparent),
+                radial-gradient(ellipse 50% 60% at 80% 60%, rgba(6, 182, 212, .2), transparent);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, .2);
+            border: 1px solid rgba(99, 102, 241, .5);
+            color: #a5b4fc;
+            border-radius: 999px;
+            padding: 6px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5b4fc, #67e8f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(226, 232, 240, .7);
+            max-width: 640px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, .15);
+            border: 1px solid rgba(16, 185, 129, .4);
+            color: #6ee7b7;
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        /* ─── Layout ────────────────────────────────────── */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        /* ─── Section card ──────────────────────────────── */
+        .section {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(12px);
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            -webkit-text-fill-color: initial;
+        }
+
+        /* ─── Step grid ─────────────────────────────────── */
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .step-card {
+            background: rgba(99, 102, 241, .08);
+            border: 1px solid rgba(99, 102, 241, .25);
+            border-radius: 14px;
+            padding: 22px;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, .2);
+        }
+
+        .step-num {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .step-card h3 {
+            font-size: .95rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #c7d2fe;
+        }
+
+        .step-card p {
+            font-size: .875rem;
+            color: var(--muted);
+        }
+
+        /* ─── Feature grid ──────────────────────────────── */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-top: 8px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, .12), rgba(6, 182, 212, .1));
+            border: 1px solid rgba(99, 102, 241, .2);
+            border-radius: 14px;
+            padding: 22px 18px;
+            text-align: center;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, .2);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: .9rem;
+            font-weight: 700;
+            color: #a5b4fc;
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
+            font-size: .8rem;
+            color: var(--muted);
+        }
+
+        /* ─── File structure block ──────────────────────── */
+        .file-tree {
+            background: #0d1117;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: .875rem;
+            line-height: 2;
+            overflow-x: auto;
+        }
+
+        .folder {
+            color: #f59e0b;
+        }
+
+        .file {
+            color: #67e8f9;
+        }
+
+        .comment {
+            color: #475569;
+        }
+
+        /* ─── Algorithm box ─────────────────────────────── */
+        .algo-box {
+            background: #0d1117;
+            border: 1px solid rgba(99, 102, 241, .3);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: .875rem;
+            margin-top: 16px;
+            color: #a5b4fc;
+            overflow-x: auto;
+        }
+
+        /* ─── Tables ────────────────────────────────────── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: .9rem;
+        }
+
+        .data-table th {
+            background: rgba(99, 102, 241, .15);
+            color: #a5b4fc;
+            font-weight: 700;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            color: var(--muted);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .check {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        /* ─── Info / warning boxes ──────────────────────── */
+        .info-box {
+            background: rgba(6, 182, 212, .08);
+            border-left: 4px solid var(--accent3);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: .9rem;
+            color: #67e8f9;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, .08);
+            border-left: 4px solid var(--orange);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: .9rem;
+            color: #fcd34d;
+        }
+
+        .success-box {
+            background: rgba(16, 185, 129, .08);
+            border-left: 4px solid var(--green);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: .9rem;
+            color: #6ee7b7;
+        }
+
+        /* ─── Portal pills ──────────────────────────────── */
+        .portal-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .portal-card {
+            border-radius: 16px;
+            padding: 26px;
+            border: 1px solid var(--border);
+        }
+
+        .portal-patient {
+            background: linear-gradient(135deg, rgba(59, 130, 246, .12), rgba(6, 182, 212, .08));
+            border-color: rgba(59, 130, 246, .3);
+        }
+
+        .portal-admin {
+            background: linear-gradient(135deg, rgba(168, 85, 247, .12), rgba(139, 92, 246, .08));
+            border-color: rgba(168, 85, 247, .3);
+        }
+
+        .portal-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .portal-patient h3 {
+            color: #93c5fd;
+        }
+
+        .portal-admin h3 {
+            color: #d8b4fe;
+        }
+
+        .portal-card ul {
+            list-style: none;
+        }
+
+        .portal-card li {
+            font-size: .875rem;
+            color: var(--muted);
+            padding: 4px 0;
+        }
+
+        .portal-card li::before {
+            content: '→ ';
+            color: #64748b;
+        }
+
+        /* ─── Footer ────────────────────────────────────── */
+        .footer {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, .15), rgba(6, 182, 212, .1));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px 24px;
+        }
+
+        .footer h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #a5b4fc;
+            margin-bottom: 12px;
+        }
+
+        .footer p {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        @media (max-width: 640px) {
+            .section {
+                padding: 24px 18px;
+            }
+
+            .portal-row {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 50px 18px 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ─── Hero ─────────────────────────────────────── -->
+    <div class="hero">
+        <div class="hero-badge">🏥 HackGenX Project</div>
+        <h1>Hospital Management System</h1>
+        <p>Complete setup & documentation guide — Multi-language, Dual-portal, Algorithm-powered</p>
+        <div class="version-pill">✅ v2.0 — Complete &amp; Production-Ready</div>
+    </div>
+
+    <div class="container">
+
+        <!-- ─── Quick Start ───────────────────────────── -->
+        <div class="section">
+            <div class="section-title">🚀 Quick Start</div>
+            <div class="step-grid">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h3>Open the App</h3>
+                    <p>Double-click <code>index.html</code> — no server needed, opens directly in browser.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h3>Pick Language</h3>
+                    <p>Select English, Hindi, or Marathi on the landing page, then click <em>Next</em>.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h3>Choose Your Role</h3>
+                    <p>Click <strong>Patient Portal</strong> or <strong>Admin Portal</strong> to enter the system.</p>
+                </div>
+            </div>
+            <div class="success-box">
+                💡 <strong>For development:</strong> Install VS Code + Live Server extension → right-click
+                <code>index.html</code> → <em>Open with Live Server</em> → auto-reload on save at
+                <code>http://127.0.0.1:5500</code>
+            </div>
+        </div>
+
+        <!-- ─── New in v2.0 ───────────────────────────── -->
+        <div class="section">
+            <div class="section-title">🆕 What's New in v2.0</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Multi-language (i18n)</td>
+                        <td>English, Hindi, Marathi — runtime switching</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Doctor Appointment Booking</td>
+                        <td>Browse doctors, cascading hospital→dept filter, book modal</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Hospital Management (Admin)</td>
+                        <td>Add hospitals, auto-create starter beds, bed-summary badges</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Patient Profile</td>
+                        <td>Avatar banner, Aadhar display, emergency contacts</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Booking for Others</td>
+                        <td>Toggle "Myself / Someone Else", doc upload, Aadhar field</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Bed Detail Rows</td>
+                        <td>Per-bed status dots &amp; wait times inside each card</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Admin Doctor Appt Mgmt</td>
+                        <td>Confirm &amp; complete doctor appointments from admin side</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Backend Scaffold</td>
+                        <td>Express server + PostgreSQL schema (optional)</td>
+                        <td class="check">✅ Complete</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ─── Portals ───────────────────────────────── -->
+        <div class="section">
+            <div class="section-title">🖥️ The Two Portals</div>
+            <div class="portal-row">
+                <div class="portal-card portal-patient">
+                    <h3>🔵 Patient Portal (5 tabs)</h3>
+                    <ul>
+                        <li>Beds — availability by hospital &amp; department</li>
+                        <li>OPD — live wait times with trend arrows</li>
+                        <li>Book — appointment form with doc upload</li>
+                        <li>Doctor — browse &amp; book a doctor</li>
+                        <li>Profile — personal info, Aadhar, emergency contacts</li>
+                    </ul>
+                </div>
+                <div class="portal-card portal-admin">
+                    <h3>🟣 Admin Portal (6 tabs)</h3>
+                    <ul>
+                        <li>Dashboard — KPI cards + pie charts</li>
+                        <li>Hospitals — add / view / delete</li>
+                        <li>Beds — add / edit / delete; set wait times</li>
+                        <li>OPD Queue — add patients, mark complete</li>
+                        <li>Appointments — filter, confirm, complete</li>
+                        <li>Doctors — manage doctor appointments</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Project Structure ─────────────────────── -->
+        <div class="section">
+            <div class="section-title">📁 Project Structure</div>
+            <div class="file-tree">
+                <span class="folder">HackGenX Project/</span>
+                ├── <span class="file">index.html</span> <span class="comment">← Single-page app (all portals +
+                    modals)</span>
+                ├── <span class="file">server.js</span> <span class="comment">← Express backend (optional)</span>
+                ├── <span class="file">package.json</span>
+                ├── <span class="file">.env</span> <span class="comment">← DB credentials (not shared)</span>
+                │
+                ├── <span class="folder">css/</span>
+                │ └── <span class="file">style.css</span> <span class="comment">← All styling, dark theme,
+                    responsive</span>
+                │
+                ├── <span class="folder">js/</span>
+                │ ├── <span class="file">main.js</span> <span class="comment">← App init, navigation, language
+                    switching</span>
+                │ ├── <span class="file">data.js</span> <span class="comment">← localStorage CRUD, sample data</span>
+                │ ├── <span class="file">movingAverage.js</span> <span class="comment">← SMA algorithm, trend
+                    detection</span>
+                │ ├── <span class="file">patient.js</span> <span class="comment">← Patient portal logic &amp;
+                    rendering</span>
+                │ ├── <span class="file">admin.js</span> <span class="comment">← Admin portal logic, charts, CRUD</span>
+                │ ├── <span class="file">i18n.js</span> <span class="comment">← EN / HI / MR translation strings</span>
+                │ └── <span class="file">api.js</span> <span class="comment">← Fetch helpers for optional backend</span>
+                │
+                ├── <span class="folder">routes/</span> <span class="comment">← Express route files</span>
+                ├── <span class="folder">db/</span> <span class="comment">← PostgreSQL pool &amp; schema</span>
+                │
+                ├── <span class="file">README.md</span> <span class="comment">← Full documentation</span>
+                ├── <span class="file">PROJECT_SUMMARY.md</span> <span class="comment">← Technical overview</span>
+                ├── <span class="file">PROJECT_CHECKLIST.md</span> <span class="comment">← Feature checklist</span>
+                └── <span class="file">PROJECT_GUIDE.html</span> <span class="comment">← This file</span>
+            </div>
+        </div>
+
+        <!-- ─── Key Features ─────────────────────────── -->
+        <div class="section">
+            <div class="section-title">✨ Key Features</div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">🌐</span>
+                    <h3>Multi-Language</h3>
+                    <p>English, Hindi, Marathi — runtime switching via i18n.js</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🛏️</span>
+                    <h3>Bed Availability</h3>
+                    <p>Live per-bed status across hospitals &amp; departments</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">⏱️</span>
+                    <h3>Smart Wait Times</h3>
+                    <p>Moving average algorithm — auto-adjusting predictions</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📅</span>
+                    <h3>Appointments</h3>
+                    <p>Online booking for self or others with document upload</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">👨‍⚕️</span>
+                    <h3>Doctor Booking</h3>
+                    <p>Cascading hospital → dept → doctor filter, book modal</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <h3>Analytics</h3>
+                    <p>4 KPI cards + per-department pie charts (Chart.js)</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">👥</span>
+                    <h3>Queue Management</h3>
+                    <p>Add, prioritise, and complete OPD patients</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📱</span>
+                    <h3>Responsive</h3>
+                    <p>Mobile-first, 320 px → desktop, bottom navigation</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Algorithm ─────────────────────────────── -->
+        <div class="section">
+            <div class="section-title">🧮 Moving Average Algorithm</div>
+            <p style="color:var(--muted); margin-bottom:8px;">Predicts OPD wait times using the last <strong
+                    style="color:#a5b4fc">5</strong> consultation durations per department.</p>
+            <div class="step-grid">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h3>Record Completion Times</h3>
+                    <p>When admin marks a patient "complete", their consultation time is saved per department.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h3>Calculate Average</h3>
+                    <p>Averages the most recent 5 values (sliding window)</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h3>Predict Total Wait</h3>
+                    <p>Multiplies average by the patient's position in queue</p>
+                </div>
+            </div>
+            <div class="algo-box">
+                // Cardiology — last 5 completion times (minutes):
+                W = [25, 30, 22, 28, 26]
+                SMA = (25+30+22+28+26) / 5 → 26.2 min
+
+                // Patient at queue position 3:
+                totalWait = 26.2 × 3 → ~79 minutes
+            </div>
+            <div class="warning-box">
+                💡 Trend detection compares the last 3 vs. previous 3 values to flag <strong>rising ↑</strong>,
+                <strong>falling ↓</strong>, or <strong>stable →</strong> trends for patients.
+            </div>
+        </div>
+
+        <!-- ─── Technologies ──────────────────────────── -->
+        <div class="section">
+            <div class="section-title">🛠️ Technologies Used</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                        <th>Where</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>HTML5</td>
+                        <td>Semantic structure</td>
+                        <td>index.html, PROJECT_GUIDE.html</td>
+                    </tr>
+                    <tr>
+                        <td>CSS3 (Flexbox + Grid)</td>
+                        <td>Layout, responsive, animations</td>
+                        <td>css/style.css</td>
+                    </tr>
+                    <tr>
+                        <td>Vanilla JavaScript ES6+</td>
+                        <td>All app logic</td>
+                        <td>js/*.js</td>
+                    </tr>
+                    <tr>
+                        <td>Chart.js v3 (CDN)</td>
+                        <td>Pie charts on admin dashboard</td>
+                        <td>admin.js</td>
+                    </tr>
+                    <tr>
+                        <td>Font Awesome 6 (CDN)</td>
+                        <td>Icons throughout UI</td>
+                        <td>index.html</td>
+                    </tr>
+                    <tr>
+                        <td>Google Fonts — Inter</td>
+                        <td>Typography</td>
+                        <td>index.html, guide</td>
+                    </tr>
+                    <tr>
+                        <td>LocalStorage API</td>
+                        <td>Frontend data persistence</td>
+                        <td>data.js</td>
+                    </tr>
+                    <tr>
+                        <td>Node.js + Express (opt.)</td>
+                        <td>Backend REST API</td>
+                        <td>server.js, routes/</td>
+                    </tr>
+                    <tr>
+                        <td>PostgreSQL (opt.)</td>
+                        <td>Database</td>
+                        <td>db/</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ─── Debug ─────────────────────────────────── -->
+        <div class="section">
+            <div class="section-title">🐛 Debug Commands</div>
+            <p style="color:var(--muted); margin-bottom:12px;">Open browser DevTools (F12 → Console) and run:</p>
+            <div class="algo-box">
+                hospitalData // view all localStorage data
+                movingAverage.getAllDepartmentWaitTimes() // all dept averages
+                movingAverage.getQueueStats('Cardiology') // specific dept
+                resetSampleData() // restore default data
+                clearAllData() // wipe everything
+            </div>
+            <div class="info-box">
+                Use the <strong>Application</strong> tab in DevTools to inspect localStorage directly.
+            </div>
+        </div>
+
+        <!-- ─── Footer ───────────────────────────────── -->
+        <div class="footer">
+            <h2>🎓 Ready to Explore!</h2>
+            <p>Complete hospital management system — multi-language, algorithm-powered, fully responsive.</p>
+            <p style="margin-top: 10px; font-size: .8rem; color: #475569;">
+                v2.0 — Last updated 2026-02-27
+            </p>
+        </div>
+
+    </div>
+</body>
+
+</html>

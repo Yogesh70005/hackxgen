@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Queue &amp; Bed Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Landing Page -->
+    <div id="landingPage" class="landing-page">
+        <div class="landing-container">
+            <div class="logo-section">
+                <i class="fas fa-hospital-alt"></i>
+                <h1 data-i18n="lang.title">Hospital Management System</h1>
+                <p data-i18n="lang.subtitle">Real-time Queue &amp; Bed Management</p>
+            </div>
+
+            <!-- STEP 1: Language Selection -->
+            <div id="langStep" class="landing-step active-step">
+                <h2 class="step-heading" data-i18n="lang.choose_lang">Choose Your Language</h2>
+                <div class="lang-options">
+                    <button class="lang-card active-lang" id="lang-en" onclick="selectLanguage('en')">
+                        <span class="lang-flag">UK</span>
+                        <span class="lang-name">English</span>
+                        <span class="lang-native">English</span>
+                    </button>
+                    <button class="lang-card" id="lang-hi" onclick="selectLanguage('hi')">
+                        <span class="lang-flag">🇮🇳</span>
+                        <span class="lang-name">Hindi</span>
+                        <span class="lang-native">हिंदी</span>
+                    </button>
+                    <button class="lang-card" id="lang-mr" onclick="selectLanguage('mr')">
+                        <span class="lang-flag">🇮🇳</span>
+                        <span class="lang-name">Marathi</span>
+                        <span class="lang-native">मराठी</span>
+                    </button>
+                </div>
+                <button class="next-btn" onclick="goToRoleStep()" data-i18n="lang.next">Next →</button>
+            </div>
+
+            <!-- STEP 2: Role Selection -->
+            <div id="roleStep" class="landing-step">
+                <h2 class="step-heading" data-i18n="role.choose_role">Select Your Role</h2>
+                <div class="button-group">
+                    <button class="landing-btn patient-btn" onclick="navigateTo('patient')">
+                        <i class="fas fa-user"></i>
+                        <span data-i18n="role.patient_title">Patient Portal</span>
+                        <small data-i18n="role.patient_sub">Check availability &amp; book appointments</small>
+                    </button>
+
+                    <button class="landing-btn admin-btn" onclick="navigateTo('admin')">
+                        <i class="fas fa-user-shield"></i>
+                        <span data-i18n="role.admin_title">Admin Portal</span>
+                        <small data-i18n="role.admin_sub">Manage beds, queues &amp; appointments</small>
+                    </button>
+                </div>
+                <button class="back-lang-btn" onclick="goToLangStep()">
+                    <i class="fas fa-arrow-left"></i>
+                    <span id="backLangLabel">English</span>
+                </button>
+            </div>
+
+            <div class="features">
+                <div class="feature-item">
+                    <i class="fas fa-bed"></i>
+                    <span data-i18n="feat.beds">Real-time Bed Availability</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-clock"></i>
+                    <span data-i18n="feat.opd">Live OPD Wait Times</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span data-i18n="feat.appointments">Online Appointments</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- PATIENT APP                                                  -->
+    <!-- ========================================================== -->
+    <div id="patientApp" class="app-container" style="display: none;">
+        <header class="app-header patient-header">
+            <button class="back-btn" onclick="navigateTo('landing')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2 data-i18n="patient.header">Patient Portal</h2>
+            <div class="header-spacer"></div>
+        </header>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="beds" onclick="showPatientView('beds')">
+                <i class="fas fa-bed"></i>
+                <span data-i18n="patient.nav_beds">Beds</span>
+            </button>
+            <button class="nav-item" data-view="opd" onclick="showPatientView('opd')">
+                <i class="fas fa-clock"></i>
+                <span data-i18n="patient.nav_opd">OPD</span>
+            </button>
+            <button class="nav-item" data-view="appointments" onclick="showPatientView('appointments')">
+                <i class="fas fa-calendar"></i>
+                <span data-i18n="patient.nav_book">Book</span>
+            </button>
+            <button class="nav-item" data-view="doctor" onclick="showPatientView('doctor')">
+                <i class="fas fa-user-md"></i>
+                <span>Doctor</span>
+            </button>
+            <button class="nav-item" data-view="profile" onclick="showPatientView('profile')">
+                <i class="fas fa-user-circle"></i>
+                <span>Profile</span>
+            </button>
+        </nav>
+
+        <!-- Bed Availability View -->
+        <div id="bedsView" class="view-content active">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="patient.beds_title">Real-Time Bed Availability</h3>
+
+                <!-- Hospital Filter -->
+                <div class="hospital-filter-bar">
+                    <label for="hospitalFilter"><i class="fas fa-hospital"></i> Select Hospital:</label>
+                    <select id="hospitalFilter" onchange="filterBedsByHospital()" class="hospital-select">
+                        <option value="0">🏥 All Hospitals</option>
+                    </select>
+                </div>
+
+                <div id="bedsList" class="beds-grid"></div>
+            </div>
+        </div>
+
+        <!-- OPD Wait Times View -->
+        <div id="opdView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="patient.opd_title">OPD Wait Times</h3>
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Wait times are set manually by the hospital admin/receptionist from current bed data.
+                        Average = avg of current wait times of all beds in a department.</p>
+                </div>
+                <div id="opdList" class="opd-grid"></div>
+            </div>
+        </div>
+
+        <!-- Appointments View -->
+        <div id="appointmentsView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="patient.book_title">Book Appointment</h3>
+                <form id="appointmentForm" class="appointment-form">
+
+                    <!-- SECTION 1: Booking For -->
+                    <div class="form-group booking-for-group">
+                        <label class="booking-for-label">Booking For</label>
+                        <div class="booking-for-toggle">
+                            <button type="button" id="bookForMyself" class="booking-pill active"
+                                onclick="setBookingFor('myself')">
+                                <i class="fas fa-user"></i> Myself
+                            </button>
+                            <button type="button" id="bookForOther" class="booking-pill"
+                                onclick="setBookingFor('other')">
+                                <i class="fas fa-user-friends"></i> Someone Else
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Other Patient Details -->
+                    <div id="otherPatientSection" class="other-patient-section" style="display:none;">
+                        <div class="other-patient-header">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Other Patient Details</span>
+                        </div>
+                        <div class="other-patient-fields">
+                            <div class="form-group">
+                                <label for="otherPatientName">
+                                    <i class="fas fa-user"></i> Patient Full Name
+                                </label>
+                                <input type="text" id="otherPatientName" placeholder="Enter patient's full name">
+                            </div>
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label for="otherPatientAge">
+                                        <i class="fas fa-birthday-cake"></i> Age
+                                    </label>
+                                    <input type="number" id="otherPatientAge" min="0" max="120" placeholder="Age">
+                                </div>
+                                <div class="form-group">
+                                    <label for="otherPatientPhone">
+                                        <i class="fas fa-phone"></i> Phone Number
+                                    </label>
+                                    <input type="tel" id="otherPatientPhone" placeholder="Patient's phone">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="otherPatientRelation">
+                                    <i class="fas fa-heart"></i> Relationship to Patient
+                                </label>
+                                <select id="otherPatientRelation">
+                                    <option value="">Select Relationship</option>
+                                    <option value="Parent">Parent</option>
+                                    <option value="Spouse">Spouse</option>
+                                    <option value="Child">Child</option>
+                                    <option value="Sibling">Sibling</option>
+                                    <option value="Guardian">Guardian</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="otherPatientAadhar">
+                                    <i class="fas fa-id-badge"></i> Aadhar Number (optional)
+                                </label>
+                                <input type="text" id="otherPatientAadhar" maxlength="14" placeholder="XXXX XXXX XXXX">
+                            </div>
+                            <div class="form-group">
+                                <label class="doc-upload-label">
+                                    <i class="fas fa-paperclip"></i> Upload Documents
+                                    <span class="doc-upload-hint">(ID proof, prescription, reports etc.)</span>
+                                </label>
+                                <label class="file-drop-zone" for="otherPatientDocs" id="fileDropZone">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span class="file-drop-text">Click to upload or drag &amp; drop</span>
+                                    <span class="file-drop-hint">PDF, JPG, PNG up to 5MB each</span>
+                                    <input type="file" id="otherPatientDocs" multiple accept=".pdf,.jpg,.jpeg,.png"
+                                        style="display:none;" onchange="handleFileUpload(this)">
+                                </label>
+                                <div id="uploadedFilesList" class="uploaded-files-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Name + Phone block (pre-filled for Myself) -->
+                    <div id="myselfNamePhoneBlock">
+                        <div class="form-group">
+                            <label for="patientName" data-i18n="patient.full_name">Full Name</label>
+                            <input type="text" id="patientName" required placeholder="Enter your name"
+                                value="Yash Rathore" data-i18n-ph="patient.full_name_ph">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientPhone" data-i18n="patient.phone">Phone Number</label>
+                            <input type="tel" id="patientPhone" required placeholder="Enter your phone number"
+                                value="9876543210" data-i18n-ph="patient.phone_ph">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department" data-i18n="patient.department">Department</label>
+                        <select id="department" required>
+                            <option value="" data-i18n="patient.dept_select">Select Department</option>
+                            <option value="General Ward" data-i18n="patient.dept_general">General Ward</option>
+                            <option value="Cardiology" data-i18n="patient.dept_cardiology">Cardiology</option>
+                            <option value="Orthopedics" data-i18n="patient.dept_ortho">Orthopedics</option>
+                            <option value="Pediatrics" data-i18n="patient.dept_pediatrics">Pediatrics</option>
+                            <option value="Neurology" data-i18n="patient.dept_neuro">Neurology</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="ICU">ICU</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointmentDate" data-i18n="patient.pref_date">Preferred Date</label>
+                        <input type="date" id="appointmentDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="appointmentTime" data-i18n="patient.pref_time">Preferred Time</label>
+                        <select id="appointmentTime" required>
+                            <option value="" data-i18n="patient.time_select">Select Time Slot</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason" data-i18n="patient.reason">Reason for Visit</label>
+                        <textarea id="reason" rows="3" placeholder="Brief description of your concern"
+                            data-i18n-ph="patient.reason_ph"></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-calendar-check"></i>
+                        <span data-i18n="patient.book_btn">Book Appointment</span>
+                    </button>
+                </form>
+
+                <div id="appointmentSuccess" class="success-message" style="display: none;">
+                    <i class="fas fa-check-circle"></i>
+                    <h4 data-i18n="patient.success_title">Appointment Booked!</h4>
+                    <p data-i18n="patient.success_msg">Your appointment has been submitted. You'll receive confirmation
+                        shortly.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Profile View -->
+        <div id="profileView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title">My Profile</h3>
+
+                <div class="patient-profile-card">
+                    <!-- Avatar + name banner -->
+                    <div class="profile-banner">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="profile-banner-info">
+                            <h2 class="profile-name">Yash Rathore</h2>
+                            <span class="profile-badge"><i class="fas fa-shield-alt"></i> Verified Patient</span>
+                        </div>
+                    </div>
+
+                    <!-- Personal Details -->
+                    <div class="profile-section">
+                        <h4 class="profile-section-title"><i class="fas fa-id-card"></i> Personal Information</h4>
+                        <div class="profile-details-grid">
+                            <div class="profile-detail-item">
+                                <span class="detail-label"><i class="fas fa-user"></i> Full Name</span>
+                                <span class="detail-value">Yash Rathore</span>
+                            </div>
+                            <div class="profile-detail-item">
+                                <span class="detail-label"><i class="fas fa-birthday-cake"></i> Age</span>
+                                <span class="detail-value">18 Years</span>
+                            </div>
+                            <div class="profile-detail-item">
+                                <span class="detail-label"><i class="fas fa-phone"></i> Phone Number</span>
+                                <span class="detail-value">+91 9876543210</span>
+                            </div>
+                            <div class="profile-detail-item">
+                                <span class="detail-label"><i class="fas fa-map-marker-alt"></i> Address</span>
+                                <span class="detail-value">Vaishali Nagar, Balsamand, Jodhpur (Raj.) - 342001</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Identity -->
+                    <div class="profile-section">
+                        <h4 class="profile-section-title"><i class="fas fa-fingerprint"></i> Identity</h4>
+                        <div class="profile-details-grid">
+                            <div class="profile-detail-item profile-aadhar">
+                                <span class="detail-label"><i class="fas fa-id-badge"></i> Aadhar Number</span>
+                                <span class="detail-value aadhar-number">
+                                    <span class="aadhar-group">1111</span>
+                                    <span class="aadhar-group">2222</span>
+                                    <span class="aadhar-group">3333</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contacts -->
+                    <div class="profile-section">
+                        <h4 class="profile-section-title"><i class="fas fa-phone-alt"></i> Emergency Contacts</h4>
+                        <div class="emergency-contacts-list">
+                            <div class="emergency-contact-item">
+                                <div class="emergency-avatar"><i class="fas fa-user-friends"></i></div>
+                                <div class="emergency-info">
+                                    <span class="emergency-name">Ramesh Rathore (Father)</span>
+                                    <span class="emergency-phone">+91 9876543200</span>
+                                </div>
+                                <a href="tel:+919876543200" class="emergency-call-btn">
+                                    <i class="fas fa-phone"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor Appointment View (Patient) -->
+        <div id="doctorView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title"><i class="fas fa-user-md"></i> Book a Doctor</h3>
+
+                <!-- Cascading Hospital + Department Filter -->
+                <div class="doctor-filter-bar">
+                    <div class="doctor-filter-step">
+                        <label for="doctorHospitalFilter">
+                            <span class="filter-step-badge">1</span>
+                            <i class="fas fa-hospital"></i> Select Hospital
+                        </label>
+                        <select id="doctorHospitalFilter" class="doctor-filter-select"
+                            onchange="onDoctorHospitalChange()">
+                            <option value="">— Choose a Hospital —</option>
+                        </select>
+                    </div>
+                    <div class="doctor-filter-arrow"><i class="fas fa-chevron-right"></i></div>
+                    <div class="doctor-filter-step">
+                        <label for="doctorDeptFilter">
+                            <span class="filter-step-badge">2</span>
+                            <i class="fas fa-stethoscope"></i> Select Department
+                        </label>
+                        <select id="doctorDeptFilter" class="doctor-filter-select" onchange="filterDoctors()" disabled>
+                            <option value="">— Choose a Department —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Doctor Cards Grid -->
+                <div id="doctorGrid" class="doctor-grid"></div>
+
+                <!-- My Doctor Appointments -->
+                <div class="my-doctor-appts-section">
+                    <h4><i class="fas fa-calendar-check"></i> My Doctor Appointments</h4>
+                    <div id="myDoctorApptsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- ADMIN APP                                                    -->
+    <!-- ========================================================== -->
+    <div id="adminApp" class="app-container" style="display: none;">
+        <header class="app-header admin-header">
+            <button class="back-btn" onclick="navigateTo('landing')">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2 data-i18n="admin.header">Admin Portal</h2>
+            <div class="header-spacer"></div>
+        </header>
+
+        <nav class="bottom-nav admin-nav">
+            <button class="nav-item active" data-view="dashboard" onclick="showAdminView('dashboard')">
+                <i class="fas fa-chart-line"></i>
+                <span data-i18n="admin.nav_dashboard">Dashboard</span>
+            </button>
+            <button class="nav-item" data-view="hospitals" onclick="showAdminView('hospitals')">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </button>
+            <button class="nav-item" data-view="bedManagement" onclick="showAdminView('bedManagement')">
+                <i class="fas fa-bed"></i>
+                <span data-i18n="admin.nav_beds">Beds</span>
+            </button>
+            <button class="nav-item" data-view="opdQueue" onclick="showAdminView('opdQueue')">
+                <i class="fas fa-users"></i>
+                <span data-i18n="admin.nav_opd">OPD Queue</span>
+            </button>
+            <button class="nav-item" data-view="appointmentMgmt" onclick="showAdminView('appointmentMgmt')">
+                <i class="fas fa-calendar-alt"></i>
+                <span data-i18n="admin.nav_appts">Appointments</span>
+            </button>
+            <button class="nav-item" data-view="doctorApptMgmt" onclick="showAdminView('doctorApptMgmt')">
+                <i class="fas fa-user-md"></i>
+                <span>Doctors</span>
+            </button>
+        </nav>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view-content active">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="admin.dashboard_title">Analytics Dashboard</h3>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #4CAF50;">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="admin.avail_beds">Available Beds</span>
+                            <span class="stat-value" id="availableBeds">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #2196F3;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="admin.patients_queue">Patients in Queue</span>
+                            <span class="stat-value" id="patientsInQueue">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #FF9800;">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="admin.today_appts">Today's Appointments</span>
+                            <span class="stat-value" id="todayAppointments">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #9C27B0;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="admin.avg_wait">Avg Wait Time</span>
+                            <span class="stat-value" id="avgWaitTime">0 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4 data-i18n="admin.bed_util">🏥 Bed Utilization by Department</h4>
+                    <p class="chart-subtitle" data-i18n="admin.bed_util_sub">Live breakdown of available, occupied,
+                        maintenance &amp; uncertain-wait beds per department</p>
+                    <!-- Colour legend for admin pie charts -->
+                    <div class="admin-chart-legend">
+                        <span><span class="pie-legend-dot" style="background:#4CAF50"></span> Available</span>
+                        <span><span class="pie-legend-dot" style="background:#f44336"></span> Occupied (Accurate)</span>
+                        <span><span class="pie-legend-dot" style="background:#FF9800"></span> Maintenance</span>
+                        <span><span class="pie-legend-dot" style="background:#9E9E9E"></span> Uncertain Wait
+                            (Grey)</span>
+                    </div>
+                    <div id="pieChartsGrid" class="pie-charts-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospital Management View -->
+        <div id="hospitalMgmtView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title"><i class="fas fa-hospital"></i> Hospital Management</h3>
+
+                <div class="action-bar">
+                    <button class="action-btn" onclick="showAddHospitalModal()">
+                        <i class="fas fa-plus"></i> Add Hospital
+                    </button>
+                </div>
+
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Adding a hospital automatically creates <strong>3 pre-built beds</strong>:
+                        1 General, 1 Private, 1 Semi-Private in the selected department.
+                        You can add more beds individually via the Beds tab.</p>
+                </div>
+
+                <div id="hospitalManagementList" class="management-list"></div>
+            </div>
+        </div>
+
+        <!-- Bed Management View -->
+        <div id="bedManagementView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="admin.bed_mgmt_title">Bed Management</h3>
+
+                <div class="action-bar">
+                    <button class="action-btn" onclick="showAddBedModal()">
+                        <i class="fas fa-plus"></i> <span data-i18n="admin.add_bed">Add Bed</span>
+                    </button>
+                </div>
+
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Set <strong>General Wait Time</strong> (typical time for that bed type) and <strong>Current Wait
+                            Time</strong>
+                        (live wait right now) for each bed. Dept avg = average of current wait times of all beds in a
+                        department.</p>
+                </div>
+
+                <div id="bedManagementList" class="management-list"></div>
+            </div>
+        </div>
+
+        <!-- OPD Queue Management View -->
+        <div id="opdQueueView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="admin.opd_title">OPD Queue Management</h3>
+
+                <div class="action-bar">
+                    <button class="action-btn" onclick="showAddPatientModal()">
+                        <i class="fas fa-user-plus"></i> <span data-i18n="admin.add_patient">Add Patient to Queue</span>
+                    </button>
+                </div>
+
+                <div class="info-card">
+                    <i class="fas fa-info-circle"></i>
+                    <p data-i18n="admin.opd_info">Dept avg wait time is calculated from current wait times of beds in
+                        the same department, updated manually by admin/receptionist.</p>
+                </div>
+
+                <div id="opdQueueList" class="queue-list"></div>
+            </div>
+        </div>
+
+        <!-- Appointment Management View -->
+        <div id="appointmentMgmtView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title" data-i18n="admin.appt_title">Appointment Management</h3>
+
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all" onclick="filterAppointments('all')">
+                        <span data-i18n="admin.filter_all">All</span> <span class="badge" id="badgeAll">0</span>
+                    </button>
+                    <button class="filter-btn" data-filter="pending" onclick="filterAppointments('pending')">
+                        <span data-i18n="admin.filter_pending">Pending</span> <span class="badge"
+                            id="badgePending">0</span>
+                    </button>
+                    <button class="filter-btn" data-filter="confirmed" onclick="filterAppointments('confirmed')">
+                        <span data-i18n="admin.filter_confirmed">Confirmed</span> <span class="badge"
+                            id="badgeConfirmed">0</span>
+                    </button>
+                    <button class="filter-btn" data-filter="completed" onclick="filterAppointments('completed')">
+                        <span data-i18n="admin.filter_completed">Completed</span> <span class="badge"
+                            id="badgeCompleted">0</span>
+                    </button>
+                </div>
+
+                <div id="appointmentsList" class="appointments-list"></div>
+            </div>
+        </div>
+
+        <!-- Doctor Appointment Management View (Admin) -->
+        <div id="doctorApptMgmtView" class="view-content">
+            <div class="content-wrapper">
+                <h3 class="section-title"><i class="fas fa-user-md"></i> Doctor Appointment Management</h3>
+
+                <!-- AI Priority Queue Panel -->
+                <div class="ai-priority-queue-section">
+                    <div class="ai-queue-header">
+                        <span><i class="fas fa-robot"></i> <strong>AI Priority Queue</strong> — Top 5 Pending by
+                            Urgency</span>
+                        <div class="ai-queue-counts">
+                            <span class="ai-count-badge critical">🔴 Critical: <strong
+                                    id="docBadgeCritical">0</strong></span>
+                            <span class="ai-count-badge high">🟠 High: <strong id="docBadgeHighPri">0</strong></span>
+                        </div>
+                    </div>
+                    <div id="aiPriorityQueuePanel" class="ai-priority-queue-panel">
+                        <p class="empty-queue-msg"><i class="fas fa-check-circle"></i> No pending appointments</p>
+                    </div>
+                </div>
+
+                <!-- Multi-Filter Panel -->
+                <div class="doc-filter-panel">
+                    <!-- Row 1: Status + Priority -->
+                    <div class="doc-filter-row">
+                        <div class="doc-filter-group">
+                            <label class="filter-group-label"><i class="fas fa-tag"></i> Status</label>
+                            <div class="filter-bar" style="margin:0; padding:0; background:none; border:none;">
+                                <button class="filter-btn active" data-doc-filter="all"
+                                    onclick="filterDoctorAppts('all')">All <span class="badge"
+                                        id="docBadgeAll">0</span></button>
+                                <button class="filter-btn" data-doc-filter="pending"
+                                    onclick="filterDoctorAppts('pending')">Pending <span class="badge"
+                                        id="docBadgePending">0</span></button>
+                                <button class="filter-btn" data-doc-filter="confirmed"
+                                    onclick="filterDoctorAppts('confirmed')">Confirmed <span class="badge"
+                                        id="docBadgeConfirmed">0</span></button>
+                                <button class="filter-btn" data-doc-filter="completed"
+                                    onclick="filterDoctorAppts('completed')">Completed <span class="badge"
+                                        id="docBadgeCompleted">0</span></button>
+                            </div>
+                        </div>
+                        <div class="doc-filter-group">
+                            <label class="filter-group-label"><i class="fas fa-robot"></i> AI Priority</label>
+                            <div class="priority-filter-btns">
+                                <button class="pri-filter-btn active" data-doc-priority="all"
+                                    onclick="filterDocByPriority('all')">All</button>
+                                <button class="pri-filter-btn critical" data-doc-priority="critical"
+                                    onclick="filterDocByPriority('critical')">🔴 Critical</button>
+                                <button class="pri-filter-btn high" data-doc-priority="high"
+                                    onclick="filterDocByPriority('high')">🟠 High</button>
+                                <button class="pri-filter-btn medium" data-doc-priority="medium"
+                                    onclick="filterDocByPriority('medium')">🟡 Medium</button>
+                                <button class="pri-filter-btn low" data-doc-priority="low"
+                                    onclick="filterDocByPriority('low')">🟢 Low</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Department, Doctor, Sort -->
+                    <div class="doc-filter-row">
+                        <div class="doc-filter-item">
+                            <label class="filter-group-label"><i class="fas fa-stethoscope"></i> Department</label>
+                            <select id="docDeptFilter" class="doc-filter-select" onchange="filterDocByDept(this.value)">
+                                <option value="all">All Departments</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="General Ward">General Ward</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="ICU">ICU</option>
+                            </select>
+                        </div>
+                        <div class="doc-filter-item">
+                            <label class="filter-group-label"><i class="fas fa-user-md"></i> Doctor</label>
+                            <select id="docDoctorFilter" class="doc-filter-select"
+                                onchange="filterDocByDoctor(this.value)">
+                                <option value="all">All Doctors</option>
+                            </select>
+                        </div>
+                        <div class="doc-filter-item">
+                            <label class="filter-group-label"><i class="fas fa-sort"></i> Sort By</label>
+                            <select id="docSortSelect" class="doc-filter-select" onchange="setDocSortMode(this.value)">
+                                <option value="priority">🤖 AI Priority</option>
+                                <option value="fcfs">⏱ First Come First Serve</option>
+                                <option value="date_asc">📅 Date (Earliest First)</option>
+                                <option value="date_desc">📅 Date (Latest First)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Date Range + Search + Clear -->
+                    <div class="doc-filter-row">
+                        <div class="doc-filter-item">
+                            <label class="filter-group-label"><i class="fas fa-calendar-alt"></i> From Date</label>
+                            <input type="date" id="docDateFrom" class="doc-filter-date"
+                                onchange="setDocDateFrom(this.value)">
+                        </div>
+                        <div class="doc-filter-item">
+                            <label class="filter-group-label"><i class="fas fa-calendar-alt"></i> To Date</label>
+                            <input type="date" id="docDateTo" class="doc-filter-date"
+                                onchange="setDocDateTo(this.value)">
+                        </div>
+                        <div class="doc-filter-item doc-search-item">
+                            <label class="filter-group-label"><i class="fas fa-search"></i> Search</label>
+                            <div class="doc-search-wrap">
+                                <input type="text" id="docSearchInput" class="doc-search-input"
+                                    placeholder="Patient name, doctor, reason…" oninput="searchDocAppts(this.value)">
+                                <i class="fas fa-search doc-search-icon"></i>
+                            </div>
+                        </div>
+                        <div class="doc-filter-item doc-clear-item">
+                            <label class="filter-group-label">&nbsp;</label>
+                            <button class="btn-clear-filters" onclick="clearDocFilters()">
+                                <i class="fas fa-times"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="doctorApptsList"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- ========================================================== -->
+    <!-- MODALS                                                       -->
+    <!-- ========================================================== -->
+
+    <!-- Add Hospital Modal -->
+    <div id="addHospitalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-hospital-alt"></i> Add New Hospital</h3>
+                <button class="close-btn" onclick="closeModal('addHospitalModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addHospitalForm">
+                <div class="form-group">
+                    <label><i class="fas fa-hospital"></i> Hospital Name *</label>
+                    <input type="text" id="hospitalName" required placeholder="e.g. City General Hospital">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Address</label>
+                    <input type="text" id="hospitalAddress" placeholder="Full address">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Phone</label>
+                    <input type="tel" id="hospitalPhone" placeholder="Contact number">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-stethoscope"></i> Initial Department (for auto-created beds)</label>
+                    <select id="hospitalDept">
+                        <option value="General Ward">General Ward</option>
+                        <option value="Emergency">Emergency</option>
+                        <option value="ICU">ICU</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Neurology">Neurology</option>
+                    </select>
+                </div>
+                <p class="modal-hint"><i class="fas fa-info-circle"></i> 3 beds (General, Private, Semi-Private) will be
+                    auto-created in the selected department.</p>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-plus"></i> Add Hospital
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Bed Modal -->
+    <div id="addBedModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="modal.add_bed_title">Add New Bed</h3>
+                <button class="close-btn" onclick="closeModal('addBedModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addBedForm">
+                <div class="form-group">
+                    <label><i class="fas fa-hospital"></i> Hospital</label>
+                    <select id="bedHospital">
+                        <option value="">-- No specific hospital --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="modal.dept">Department</label>
+                    <select id="bedDepartment" required>
+                        <option value="" data-i18n="modal.dept_select">Select Department</option>
+                        <option value="Emergency" data-i18n="modal.dept_emergency">Emergency</option>
+                        <option value="General Ward" data-i18n="modal.dept_general">General Ward</option>
+                        <option value="ICU" data-i18n="modal.dept_icu">ICU</option>
+                        <option value="Cardiology" data-i18n="modal.dept_cardiology">Cardiology</option>
+                        <option value="Orthopedics" data-i18n="modal.dept_ortho">Orthopedics</option>
+                        <option value="Pediatrics" data-i18n="modal.dept_pediatrics">Pediatrics</option>
+                        <option value="Neurology">Neurology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Bed Type</label>
+                    <select id="bedType" required>
+                        <option value="general">General</option>
+                        <option value="private">Private</option>
+                        <option value="semi-private">Semi-Private</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="modal.bed_number">Bed Number</label>
+                    <input type="text" id="bedNumber" required placeholder="e.g., B101"
+                        data-i18n-ph="modal.bed_number_ph">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="modal.status">Status</label>
+                    <select id="bedStatus" required>
+                        <option value="available" data-i18n="modal.status_available">Available</option>
+                        <option value="occupied" data-i18n="modal.status_occupied">Occupied</option>
+                        <option value="maintenance" data-i18n="modal.status_maintenance">Maintenance</option>
+                        <option value="occupied_with_wait">Occupied (Uncertain Wait)</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn" data-i18n="modal.add_bed_btn">Add Bed</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Patient to Queue Modal -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="modal.add_patient_title">Add Patient to Queue</h3>
+                <button class="close-btn" onclick="closeModal('addPatientModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addPatientForm">
+                <div class="form-group">
+                    <label data-i18n="modal.patient_name">Patient Name</label>
+                    <input type="text" id="queuePatientName" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="modal.dept">Department</label>
+                    <select id="queueDepartment" required>
+                        <option value="" data-i18n="modal.dept_select">Select Department</option>
+                        <option value="General Ward" data-i18n="modal.dept_general">General Ward</option>
+                        <option value="Cardiology" data-i18n="modal.dept_cardiology">Cardiology</option>
+                        <option value="Orthopedics" data-i18n="modal.dept_ortho">Orthopedics</option>
+                        <option value="Pediatrics" data-i18n="modal.dept_pediatrics">Pediatrics</option>
+                        <option value="Neurology" data-i18n="modal.dept_neuro">Neurology</option>
+                        <option value="Emergency">Emergency</option>
+                        <option value="ICU">ICU</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="modal.priority">Priority</label>
+                    <select id="queuePriority" required>
+                        <option value="normal" data-i18n="modal.priority_normal">Normal</option>
+                        <option value="urgent" data-i18n="modal.priority_urgent">Urgent</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn" data-i18n="modal.add_queue_btn">Add to Queue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Book Doctor Appointment Modal (Patient) -->
+    <div id="bookDoctorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-md"></i> Book Doctor Appointment</h3>
+                <button class="close-btn" onclick="closeModal('bookDoctorModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="bookDoctorForm">
+                <div class="form-group">
+                    <label><i class="fas fa-user-md"></i> Doctor</label>
+                    <input type="text" id="selectedDoctorName" readonly style="background:#f5f5f5; cursor:default;">
+                    <input type="hidden" id="selectedDoctorId">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-stethoscope"></i> Department</label>
+                    <input type="text" id="selectedDoctorDept" readonly style="background:#f5f5f5; cursor:default;">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-heartbeat"></i> Condition Severity <span class="ai-hint">(helps AI
+                            prioritize your appointment)</span></label>
+                    <select id="doctorApptSeverity">
+                        <option value="not_specified">— Not Specified —</option>
+                        <option value="mild">🟢 Mild — Minor issue, no urgency</option>
+                        <option value="moderate">🟡 Moderate — Needs attention soon</option>
+                        <option value="severe">🟠 Severe — Significant pain or distress</option>
+                        <option value="critical">🔴 Critical / Emergency — Urgent care needed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="doctorApptDate"><i class="fas fa-calendar"></i> Preferred Date</label>
+                    <input type="date" id="doctorApptDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="doctorApptTime"><i class="fas fa-clock"></i> Preferred Time</label>
+                    <select id="doctorApptTime" required>
+                        <option value="">Select Time Slot</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="doctorApptReason"><i class="fas fa-notes-medical"></i> Reason for Visit</label>
+                    <textarea id="doctorApptReason" rows="3"
+                        placeholder="Briefly describe your symptoms or concern"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-calendar-check"></i> Confirm Appointment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/appointmentPriority.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/movingAverage.js"></script>
+    <script src="js/patient.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

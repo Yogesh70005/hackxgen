@@ -1,0 +1,157 @@
+# 🏥 Hospital Server Setup — Step by Step Guide
+
+All the code is written! Now you just need to follow these **5 steps** to get it running.
+
+---
+
+## 📁 What was created
+
+Your project folder now looks like this:
+```
+hospital project-3/
+├── server.js           ← 🆕 Your server (the brain)
+├── package.json        ← 🆕 Node.js config
+├── .env                ← 🆕 Your password goes here
+├── db/
+│   ├── db.js           ← 🆕 Database connection
+│   └── schema.sql      ← 🆕 Creates all tables + sample data
+├── routes/
+│   ├── beds.js         ← 🆕 Beds API
+│   ├── queue.js        ← 🆕 OPD Queue API
+│   ├── appointments.js ← 🆕 Appointments API
+│   └── stats.js        ← 🆕 Dashboard stats API
+├── js/
+│   ├── api.js          ← 🆕 Frontend talks to server via this
+│   ├── data.js         ← ✏️ Updated (no longer uses localStorage)
+│   ├── admin.js        ← ✏️ Updated (async)
+│   ├── patient.js      ← ✏️ Updated (async)
+│   └── main.js         ← ✏️ Updated (async)
+└── index.html          ← ✏️ Updated (added api.js script)
+```
+
+---
+
+## ✅ STEP 1 — Set your PostgreSQL password
+
+Open the file [.env](file:///d:/hospital%20project-3/.env) and change the password on **line 5**:
+
+```diff
+- DB_PASSWORD=postgres
++ DB_PASSWORD=YOUR_ACTUAL_PASSWORD
+```
+
+> Replace `YOUR_ACTUAL_PASSWORD` with the password you typed when installing PostgreSQL.
+> If you kept the default, it might be `postgres` and you don't need to change it.
+
+---
+
+## ✅ STEP 2 — Create the database in PostgreSQL
+
+1. Open **Start Menu** → search for **"SQL Shell (psql)"** → open it
+2. It will ask you some questions. Just **press Enter** for all of them except the password:
+   ```
+   Server [localhost]: ← press Enter
+   Database [postgres]: ← press Enter
+   Port [5432]: ← press Enter
+   Username [postgres]: ← press Enter
+   Password for user postgres: ← TYPE YOUR PASSWORD HERE
+   ```
+3. Now you're inside PostgreSQL! Type this command and press Enter:
+   ```sql
+   CREATE DATABASE hospital_db;
+   ```
+4. You should see: `CREATE DATABASE`
+5. Type `\q` and press Enter to exit
+
+---
+
+## ✅ STEP 3 — Create all tables (run the schema)
+
+1. Open **Windows PowerShell** (press Windows key → type "PowerShell" → open it)
+2. Type this command and press Enter:
+
+```powershell
+cd "d:\LATEST UPDATES HACKGENX PROJECT"
+```
+
+3. Now run the schema file to create all tables and sample data:
+
+```powershell
+psql -U postgres -d hospital_db -f db/schema.sql
+```
+
+4. Enter your password when asked
+5. You should see lots of text ending with:
+   ```
+   Database setup complete!
+   ```
+
+> [!IMPORTANT]  
+> If `psql` is not found, you need to add PostgreSQL to your PATH. In the Start Menu, search for **"Edit the system environment variables"** → Environment Variables → System Variables → find `Path` → Edit → New → add `C:\Program Files\PostgreSQL\16\bin` (replace 16 with your version)
+
+---
+
+## ✅ STEP 4 — Install Node.js packages
+
+In the same PowerShell window (still in your project folder), type:
+
+```powershell
+npm install
+```
+
+Wait for it to finish. You'll see a `node_modules` folder appear. This is normal.
+
+---
+
+## ✅ STEP 5 — Start the server! 🚀
+
+```powershell
+node server.js
+```
+
+You should see:
+```
+🏥 ============================================
+🏥  Hospital Management Server Started!
+🏥 ============================================
+🌐  Website:   http://localhost:3000
+🔌  API:       http://localhost:3000/api/health
+🏥 ============================================
+
+✅ Connected to PostgreSQL database successfully!
+```
+
+**Now open your browser and go to:** `http://localhost:3000`
+
+---
+
+## 🎉 Done! How to test it works
+
+1. Open `http://localhost:3000` in your browser
+2. Go to **Admin Portal → Bed Management** — you'll see sample beds from PostgreSQL
+3. **Add a new bed** → then **refresh the page** → it should still be there! (That proves it's in the database, not just memory)
+4. Go to **Patient Portal → Book Appointment** → submit a form → refresh → appointment is still there ✅
+
+---
+
+## 🔁 How to use every day
+
+Every time you want to work on your project:
+1. Open PowerShell
+2. `cd "d:\LATEST UPDATES HACKGENX PROJECT"`
+3. `node server.js`
+4. Open browser → `http://localhost:3000`
+
+Press `Ctrl+C` in PowerShell to stop the server when done.
+
+---
+
+## ❌ Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `node not recognized` | Restart PowerShell after Node.js install |
+| `psql not recognized` | Add `C:\Program Files\PostgreSQL\16\bin` to PATH |  
+| `password authentication failed` | Fix `DB_PASSWORD` in [.env](file:///d:/hospital%20project-3/.env) file |
+| `database "hospital_db" does not exist` | Run Step 2 again |
+| Page loads but shows "Cannot connect to server" | Make sure `node server.js` is running |
